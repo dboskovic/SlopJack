@@ -108,3 +108,12 @@ await import('./test_presentation.mjs')
 
 await import('./test_bust_audio.mjs')
 await import('./test_shuffle.mjs')
+
+const portable=fs.readFileSync('Felt.html','utf8')
+assert(portable.includes(fs.readFileSync('table3d.js','utf8').replaceAll('</script','<\\/script')))
+assert(!portable.includes('src=table3d.js'))
+const graphics=Function(portable.split('<script>')[1].split('</script>')[0]+';return FeltScene')()
+assert.equal(typeof graphics.mount,'function')
+assert.equal(typeof graphics.pick,'function')
+assert.equal(typeof graphics.drag,'function')
+console.log('Standalone Three.js renderer embedded and initialized')

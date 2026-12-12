@@ -387,3 +387,83 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
 .felt:has(.shuffle-scene) .count-readout strong,
 .play-layout:has(.shuffle-scene) .strategy :is(#odds,#hilo-ev),
 .felt:has(.shuffle-scene) .actions>button{visibility:hidden}
+
+/* The visible meshes share their layout anchors with the accessible controls. */
+.table-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+#camera-view{display:block;width:100%;margin:5px 0 15px}
+.play-layout .left>.felt[data-view]{background:#0e241c;--w:min(11.2dvh,9vw);--rack:max(182px,25.5dvh);padding-top:max(100px,15dvh)}
+.felt[data-view]::before{background:radial-gradient(ellipse at 50% 44%,transparent 24%,#01070130 69%,#02050494 100%);opacity:1;mix-blend-mode:normal;z-index:-1}
+.felt[data-view] :is(.arc,.chip-formation,.shoe-pack,.fan,.shuffle-scene,.engrave){visibility:hidden}
+.felt[data-view] .cards{opacity:0}
+.felt[data-view] .chip-pile{cursor:pointer}
+.felt[data-view] .shoe-station{top:15%;width:min(22vw,290px)}
+.felt[data-view] .shoe-station .shoe{top:75px;--w:clamp(54px,9dvh,95px)}
+.felt[data-view] .shoe-caption{font-size:9px;white-space:nowrap}
+.felt[data-view] .shoe-caption span{font-size:9px}
+.felt[data-view] .intro{width:100%;justify-content:space-around}
+.felt[data-view] .intro .club-mark{font-size:clamp(42px,7.4dvh,88px)}
+.felt[data-view] .intro .fan{padding:0 0 calc(var(--w)*.38)}
+.felt[data-view] .intro .engrave{display:none}
+.play-layout .left .felt[data-view] .table-scene{grid-template-rows:32% 16% 52%;gap:0}
+.felt[data-view] .dealer>.cards,.felt[data-view] .seat>.cards{height:max(95px,14dvh);align-items:center}
+.felt[data-view] .dealer>.cards{height:max(82px,12dvh)}
+.felt[data-view] .dealer .cards>.dealer-draw{top:50%;margin-top:calc(var(--w)*-.71)}
+.felt[data-view] .dealer .cap,.felt[data-view] .seat .cap{text-shadow:0 1px 4px #000;position:relative}
+.felt[data-view] .seat .cap{margin-top:6px}
+.felt[data-view] .actions{margin-bottom:max(10px,1.8dvh);gap:10px}
+.felt[data-view] .actions>button:not(.gold){background:linear-gradient(#142e27ec,#091c19f0);border-color:#d3c09766}
+.felt[data-view] .chip-tray{padding-bottom:20px}
+.play-layout .felt[data-view] .chip-tray .chip-rack{padding-bottom:3px;gap:clamp(7px,2.3vw,34px)}
+.felt[data-view] .chip-rack .chip-pile>small{color:#f3e8c8;text-shadow:0 1px 3px #000}
+.felt[data-view] .hand-wagers,.felt[data-view] .hand-wagers>.bet-chips{height:max(64px,9.6dvh)}
+.play:has([data-view]) .performance{top:3px;--top:clamp(59px,8.8dvh,92px)}
+.play:has([data-view]) .starboard{top:46%;right:1.6vw}
+.play:has([data-view]) .strategy,.play:has([data-view]) .review{background:linear-gradient(135deg,#0f201ced,#081511ed);border-color:#c3aa7545;box-shadow:0 10px 32px #06100b52,inset 0 1px #ffffff0a}
+.play:has([data-view]) .port{bottom:25%}
+@media(max-width:959px){
+ .play-layout .left>.felt[data-view]{--w:clamp(55px,9vw,82px)}
+ .play:has([data-view]) .starboard{top:14%;transform:none}
+}
+@media(max-width:700px){
+ .play-layout .left>.felt[data-view]{--w:clamp(49px,14vw,70px);--rack:max(184px,25dvh)}
+ .felt[data-view] .chip-tray .chip-rack{position:absolute;inset:auto 0 41px;height:calc(100% - 45px)}
+ .felt[data-view] .shoe-station{top:15%}
+ .felt[data-view] .shoe-station .shoe{--w:35px;top:55px}
+ .felt[data-view] .shoe-caption,.felt[data-view] .shoe-caption span{font-size:6px}
+ .felt[data-view] .shoe-station .shoe-caption{top:calc(16.7dvh - 55px)}
+ .felt[data-view] .chip-tray>.line{top:auto;bottom:14px}
+ .felt[data-view] .chip-tray>.link{bottom:12px}
+ .play:has([data-view]) .port{top:32%;bottom:auto;left:0;width:100%}
+ .play-layout .left .felt[data-view] .table-scene{grid-template-rows:30% 20% 50%}
+ .felt[data-view] .dealer>.cards,.felt[data-view] .seat>.cards{height:80px}
+ .felt[data-view] .table-scene>.result-slot{margin:0}
+ .felt[data-view] .outcome-badge{padding:2px 15px}
+ .felt[data-view] .intro .fan{--w:54px}
+ .felt[data-view] .seat .cap{margin-top:0}
+ .felt[data-view] .actions{gap:5px}
+}
+.mesh-drag .casino-chip{display:none}
+.felt[data-view] .dealer>.cards{margin-top:5px}
+.felt[data-view] .seat>.cards>.card+.card{margin-left:calc(var(--w)*-.12)}
+.felt[data-view] .seat>.cards>.card:nth-child(n+3){margin-left:calc(var(--w)*-.55)}
+.felt[data-view] .chip-rack .chip-pile>small{position:relative;top:-2px}
+@media(min-width:701px){
+ .play-layout .left .felt[data-view] .table-scene{grid-template-rows:33% 16% 51%}
+ .felt[data-view] .actions{margin-bottom:2.4dvh}
+ .felt[data-view] .seat>.cards{height:12.9dvh;min-height:93px}
+ .felt[data-view] .seat .cap{margin-top:0;min-height:24px;font-size:13px}
+ .felt[data-view] .hand-wagers,.felt[data-view] .hand-wagers>.bet-chips{height:8.6dvh;min-height:59px}
+ .felt[data-view] .chip-tray{padding-bottom:4px}
+ .felt[data-view] .chip-tray>.line{top:23%}
+ .felt[data-view] .chip-tray>.limits,.felt[data-view] .chip-tray>.link{bottom:6%}
+ .felt[data-view] .chip-tray>.link{padding:0}
+ .felt[data-view] .chip-rack .chip-pile>small{top:0}
+ .play-layout .felt[data-view] .chip-tray .chip-rack{padding-bottom:.25dvh}
+ .play-layout .felt[data-view] .chip-rack .chip-formation{transform:translateY(-1.5dvh)}
+ .felt[data-view] .shoe-station .shoe-caption{top:calc(27dvh - 75px);left:-42px;right:-42px;line-height:1.1}
+ .play:has([data-view]) .port{bottom:29%;max-height:26%}
+ .play:has([data-view]) .port .review{padding:11px}
+ .play:has([data-view]) .port .metrics{margin-top:7px}
+ .play:has([data-view]) .port .metrics strong{font-size:14px}
+ .felt[data-view=overhead] .dealer>.cards{height:max(92px,13dvh)}
+}

@@ -12,7 +12,7 @@ const boot=new AsyncFunction('deps','environment',`
  const {defaults,shoe,deal,score,act,advice,rank,val,odds,shufflePoint,needsShuffle,hiLoOdds,gradeMove,createBank,buyChips,commitChips,settleChips,recoverBank,cashOut,repayCredit,chipDenominations,chipBreakdown,ensureBank,inventoryValue,mergeChips,chipExchange,exchangeChips,stageChips,stageExact,returnChips,clearStaged,takeWager,reserveRound,chipStackLayout,performanceLimit,performanceRound,performanceRecords,appendPerformance,performanceSummary,performancePlot,coachLimit,coachWarning,dealingSchedule,glassSamples,dealerStretch}=deps
  const {document,location,localStorage,fetch,Worker,window,crypto}=environment
  ${source}
- return {replayShoe,returnLive,analysisTables,bustSoundKeys,keysFor,shoeView,choose,resolveCoach,start,reset,persist,key:(key,extras={})=>document.onkeydown({key,preventDefault(){},target:{tagName:'BODY',closest:()=>null},...extras}),drain:()=>saves,state:()=>({g,s,r,bank,stats,log,last,seen,wager,session,performance,coachPending,coachEnabled,coachThreshold,realSpeed}),snapshot:()=>checkpoint()}
+ return {camera:value=>document.onchange({target:{id:'camera-view',value,dataset:{}}}),replayShoe,returnLive,analysisTables,bustSoundKeys,keysFor,shoeView,choose,resolveCoach,start,reset,persist,key:(key,extras={})=>document.onkeydown({key,preventDefault(){},target:{tagName:'BODY',closest:()=>null},...extras}),drain:()=>saves,state:()=>({g,s,r,bank,stats,log,last,seen,wager,session,performance,coachPending,coachEnabled,coachThreshold,realSpeed}),snapshot:()=>checkpoint()}
 `)
 function fixture(draws){
  let r={...engine.defaults,decks:1},shoe={cards:[...Array(40).fill(1),...draws.toReversed()],count:0},g=engine.deal(shoe,r)
@@ -261,4 +261,19 @@ console.log('Player/dealer bust detection and soft-hand sound exclusion passed')
  assert.deepEqual(copy(game.state().bank),before.bank)
  assert.equal(game.snapshot().shoeArchive.length,1)
  console.log('Archived cut, original cards, hidden burn, replay isolation and live return passed')
+}
+
+// Camera changes must preserve every playing card and the reserved wagers.
+{
+ const store=harness(fixture([9,8,7,6,9]))
+ const game=await store.open(),before=copy(game.snapshot().game)
+ assert.equal(game.snapshot().cameraView,'seated')
+ for(const view of ['overhead','classic','seated']){
+  game.camera(view);await game.drain()
+  const restored=await store.open()
+  assert.equal(restored.snapshot().cameraView,view)
+  assert.deepEqual(copy(restored.snapshot().game),before)
+  assert.deepEqual(copy(restored.state().bank),copy(game.state().bank))
+ }
+ console.log('Camera changes and reload preserve live hands and wagers')
 }

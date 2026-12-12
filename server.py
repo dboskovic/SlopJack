@@ -54,9 +54,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.path in ('/','/Felt.html','/app.mjs','/worker.mjs','/engine.mjs','/bank.mjs','/performance.mjs','/coach.mjs','/presentation.mjs','/style.css','/bust.mp3'):
+        if self.path in ('/','/Felt.html','/app.mjs','/table3d.js','/worker.mjs','/engine.mjs','/bank.mjs','/performance.mjs','/coach.mjs','/presentation.mjs','/style.css','/bust.mp3'):
             f=root/('index.html' if self.path=='/' else self.path[1:])
-            return self.reply(f.read_bytes(),{'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.mp3':'audio/mpeg'}[f.suffix]+'; charset=utf-8')
+            return self.reply(f.read_bytes(),{'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.mp3':'audio/mpeg'}[f.suffix]+'; charset=utf-8')
         with closing(sqlite3.connect(db)) as c:
             c.row_factory=sqlite3.Row
             if self.path=='/recent': return self.reply(recent(c))

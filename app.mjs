@@ -44,6 +44,7 @@ let shoeArchive=settings.shoeArchive||[],liveTable=null,shufflePending=false
 if(s&&s.cut==null){
  s.cut=Math.ceil(Math.min(52*r.decks,Math.max(52*r.decks*(1-r.cut/100),12+18*r.seats)))-1
 }
+let cameraView=settings.cameraView??'seated'
 let realSpeed=settings.realSpeed??false
 let coachEnabled=settings.coachEnabled??false,coachThreshold=coachLimit(settings.coachThreshold??30),coachPending=null
 const coachDialog=$('#coach-dialog')
@@ -156,7 +157,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds(
 function checkpoint(){
  let round
  if(g){let {s:shoe,r:rules,...state}=g;round=state}
- return {checkpointVersion:1,shoeArchive,updatedAt:checkpointTime=Math.max(Date.now(),checkpointTime+1),r,guide,bank,minBet,maxBet,wager,sound:soundEnabled,showCount,showTotals,showSmallChange,pendingRounds,performance,coachEnabled,coachThreshold,realSpeed,
+ return {checkpointVersion:1,cameraView,shoeArchive,updatedAt:checkpointTime=Math.max(Date.now(),checkpointTime+1),r,guide,bank,minBet,maxBet,wager,sound:soundEnabled,showCount,showTotals,showSmallChange,pendingRounds,performance,coachEnabled,coachThreshold,realSpeed,
   game:s?{session,shoe:s,round,log,last,stats,seen}:null}
 }
 function persist(){if(liveTable)return;let snapshot=checkpoint();writeRecovery(snapshot);save('settings',snapshot)}
@@ -352,7 +353,7 @@ function selectChip(button){
 }
 function endChipPointer(cancelled=false){
  let pointer=chipPointer;if(!pointer)return
- chipPointer=null;pointer.ghost?.remove()
+ chipPointer=null;pointer.ghost?.remove();globalThis.FeltScene?.drag(null)
  document.querySelectorAll('.chip-drop-valid,.chip-drop-invalid').forEach(button=>button.classList.remove('chip-drop-valid','chip-drop-invalid'))
  if(cancelled)return
  if(pointer.dragging){
@@ -368,8 +369,13 @@ function endChipPointer(cancelled=false){
   }catch(error){chipMessage(error.message)}
  }else applyChipSelection()
 }
+function pickChip(event,el){
+ const button=el?.closest('[data-chip-zone]')
+ if(!el?.closest('.felt[data-view]')||(!button&&el.closest('button,select,input')))return button
+ return globalThis.FeltScene?.pick(event.clientX,event.clientY)??button
+}
 document.addEventListener('pointerdown',event=>{
- let button=event.target.closest('[data-chip-zone]')
+ let button=pickChip(event,event.target)
  if(!button||event.button!==0||dialog.open||chipPointer)return
  if(!selectChip(button))return
  button.focus({preventScroll:true});button.setPointerCapture(event.pointerId)
@@ -382,9 +388,10 @@ document.addEventListener('pointermove',event=>{
   ghost.innerHTML=chipFace(chipDenominations.find(chip=>chip.value===chipSelection.value))+'<b>× '+chipSelection.count+'</b>';document.body.appendChild(ghost)
  }
  if(!pointer.dragging)return
+ pointer.ghost.classList.toggle('mesh-drag',!!globalThis.FeltScene?.drag(pointer.button,event.clientX,event.clientY,chipSelection.count))
  pointer.ghost.style.left=event.clientX+'px';pointer.ghost.style.top=event.clientY+'px'
  document.querySelectorAll('.chip-drop-valid,.chip-drop-invalid').forEach(button=>button.classList.remove('chip-drop-valid','chip-drop-invalid'))
- pointer.target=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-chip-zone]')
+ pointer.target=pickChip(event,document.elementFromPoint(event.clientX,event.clientY))
  let target=pointer.target
  if(target){
   let to=Number(target.dataset.chipValue),valid=target.dataset.chipZone==='rack'
@@ -396,7 +403,7 @@ document.addEventListener('pointerup',event=>{if(chipPointer?.id===event.pointer
 document.addEventListener('pointercancel',()=>endChipPointer(true))
 
 function preferences(){
- return `${!g?setup(r):''}${guideControl()}
+ return `<label>Camera<select id=camera-view>${[['seated','Seated · 3D'],['overhead','Overhead · 3D'],['classic','Classic · 2D']].map(([value,name])=>`<option value="${value}" ${cameraView===value?'selected':''}>${name}</option>`).join('')}</select></label>${!g?setup(r):''}${guideControl()}
  <label class=toggle>Show count<input type=checkbox id=show-count ${showCount?'checked':''}></label>
  <p>${summary(r)}${r.overrides.length?' · Custom':''}</p>
  <button data-do=shoes>Shoe history</button>
@@ -499,7 +506,7 @@ async function choose(action,approval=null){
 
 function card(c,key,owner,index=0){
  let seed=(c??9)*17+index*13+(owner==='dealer'?7:0)
- let data=key?` data-card="${key}" data-owner="${owner}" style="--card-angle:${((seed%11)-5)*.45}deg;--card-x:${seed%5-2}px;--card-y:${index*3+(seed%5)-2}px;--dealer-draw:${Math.max(0,index-1)}"`:''
+ let data=key?` data-face="${c??-1}" data-card="${key}" data-owner="${owner}" style="--card-angle:${((seed%11)-5)*.45}deg;--card-x:${seed%5-2}px;--card-y:${index*3+(seed%5)-2}px;--dealer-draw:${Math.max(0,index-1)}"`:''
  if(c==null)return '<div class="card back"'+data+'></div>'
  let t=suit(c),corner='<b>'+face(c)+'<small>'+t+'</small></b>'
  return '<div class="card '+('♥♦'.includes(t)?'red':'')+(owner==='dealer'&&index>=2?' dealer-draw':'')+'"'+data+'>'+corner+'<em>'+t+'</em>'+corner+'</div>'
@@ -510,7 +517,7 @@ function keysFor(arr){
  while(keys.length<arr.length)keys.push('c'+(++cardSerial))
  return keys
 }
-const cards=(arr,keys,owner)=>'<div class=cards>'+arr.map((c,i)=>card(c,keys?.[i],owner,i)).join('')+'</div>'
+const cards=(arr,keys,owner)=>'<div class=cards role=img aria-label="'+arr.map(c=>c==null?'Face down':short([c])).join(', ')+'">'+arr.map((c,i)=>card(c,keys?.[i],owner,i)).join('')+'</div>'
 function cardPositions(){
  return new Map([...document.querySelectorAll('.felt [data-card]')].map(el=>[el.dataset.card,el.getBoundingClientRect()]))
 }
@@ -854,12 +861,14 @@ function render(){
   let current=$('.seat.current'),seats=$('.seats')
   if(current&&seats.scrollWidth>seats.clientWidth)seats.scrollLeft=current.offsetLeft-seats.offsetLeft-(seats.clientWidth-current.offsetWidth)/2
  }
+ if(tab==='play')globalThis.FeltScene?.mount($('.felt'),cameraView,r)
  animateTable(previous)
 }
 async function reload(){await saves.catch(()=>{});historyData=await api('history');if(tab!=='play')render()}
 function reset(){if(liveTable)return returnLive();archiveShoe();worker?.terminate();clearStaged(bank);chipSelection=null;s=g=stats=last=null;session=null;log=[];seen=guide;persist();render()}
 document.onchange=e=>{
  let t=e.target,k=t.dataset.field
+ if(t.id==='camera-view'){cameraView=t.value;persist();render();return}
  if(t.id==='real-speed'){realSpeed=t.checked;persist();return}
  if(t.id==='coach-enabled'){coachEnabled=t.checked;persist();$('#coach-options').hidden=!coachEnabled;return}
  if(t.id==='coach-threshold'){if(!t.reportValidity())return;coachThreshold=coachLimit(t.value);persist();return}

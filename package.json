@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
+  },
+  "private": true,
+  "scripts": {
+    "bundle": "esbuild src/table.js --bundle --format=iife --global-name=FeltScene --minify --outfile=table3d.js",
+    "build": "npm run bundle && python3 build.py",
+    "test": "node test.mjs && python3 test_server.py"
+  }
+}

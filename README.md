@@ -6,6 +6,8 @@ For a separate, file-backed database, double-click Play.command on macOS or run 
 
 ## Play
 
+Choose **☰ → Camera** to switch between Seated (the default), Overhead and Classic. Both 3D views use WebGL 2. If the browser cannot create a WebGL context, play continues on the classic table. The camera selection is saved with your preferences. Switching views preserves the current hand and wagers. The 3D table uses locally generated artwork, a perspective camera, shadow maps and a separate mesh instance for each shoe card and chip. The background is a soft-focus illustration.
+
 Open ☰ in the upper left for Simulator, History, table rules, sound and play settings. Before the first deal, choose 1–8 decks and 1–3 hands. The performance chart floats at the top, the count sits above the shoe, and your chips sit behind the curved betting line. Click the strategy guide title to expand or collapse it. Open Review in the last-move panel to inspect a settled round.
 
 ### Shuffling and replay
@@ -65,4 +67,4 @@ FROM decisions WHERE guided = 0
 GROUP BY situation, up ORDER BY decisions DESC;
 ```
 
-Run python3 build.py to regenerate Felt.html. Run node test.mjs and python3 test_server.py for checks, including casino account and payout coverage.
+Both playable builds include Three.js locally. The license is in THREE-LICENSE.txt. After editing src/table.js or src/art.js, run `npm ci` once and `npm run build` to bundle table3d.js and regenerate Felt.html. For changes outside the 3D renderer, `python3 build.py` reuses the checked-in bundle. Run `npm test` for the game and server checks.

@@ -19,4 +19,5 @@ performance=read('performance.mjs').replace('export ','')
 coach=read('coach.mjs').replace('export ','')
 presentation=read('presentation.mjs').replace('export ','')
 js=bank+'\n'+presentation+'\n'+coach+'\n'+performance+'\n'+engine+'\nconst workerURL=URL.createObjectURL(new Blob(['+json.dumps(worker)+'],{type:"text/javascript"}))\n'+read('offline.js').replace('BASEPAGE',page)+'\n'+app
-Path('Felt.html').write_text(read('index.html').replace('<link rel=stylesheet href=style.css>','<style>'+read('style.css')+'</style>').replace('<script type=module src=app.mjs></script>','<script type=module>'+js+'</script>'))
+scene='/*'+read('THREE-LICENSE.txt')+'*/'+read('table3d.js').replace('</script','<\\/script')
+Path('Felt.html').write_text(read('index.html').replace('<script src=table3d.js></script>','<script>'+scene+'</script>').replace('<link rel=stylesheet href=style.css>','<style>'+read('style.css')+'</style>').replace('<script type=module src=app.mjs></script>','<script type=module>'+js+'</script>'))
