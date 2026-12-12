@@ -4,7 +4,7 @@ from pathlib import Path
 from contextlib import closing
 
 root = Path(__file__).resolve().parent
-db = os.getenv('FELT_DB', str(root / 'practice.sqlite'))
+db = os.getenv('SLOPJACK_DB') or os.getenv('FELT_DB', str(root / 'practice.sqlite'))
 with closing(sqlite3.connect(db)) as c:
     c.executescript((root / 'schema.sql').read_text())
 
@@ -48,7 +48,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.path in ('/','/Felt.html','/app.mjs','/table3d.js','/worker.mjs','/engine.mjs','/bank.mjs','/performance.mjs','/coach.mjs','/presentation.mjs','/style.css','/bust.mp3'):
+        if self.path in ('/','/SlopJack.html','/app.mjs','/table3d.js','/worker.mjs','/engine.mjs','/bank.mjs','/performance.mjs','/coach.mjs','/presentation.mjs','/style.css','/bust.mp3'):
             f=root/('index.html' if self.path=='/' else self.path[1:])
             return self.reply(f.read_bytes(),{'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.mp3':'audio/mpeg'}[f.suffix]+'; charset=utf-8')
         with closing(sqlite3.connect(db)) as c:
@@ -83,6 +83,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=='__main__':
     server=ThreadingHTTPServer(('127.0.0.1',int(sys.argv[1]) if len(sys.argv)>1 else 8765),Handler)
     url='http://127.0.0.1:'+str(server.server_port)
-    print('Felt is running at',url,flush=True)
+    print('SlopJack is running at',url,flush=True)
     if '--open' in sys.argv: threading.Timer(.3,webbrowser.open,args=[url]).start()
     server.serve_forever()

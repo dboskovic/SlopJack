@@ -23,10 +23,10 @@ function fixture(draws){
 }
 function harness(settings,analysis={odds:[],hiLo:null}){
  let backend=copy(settings),storage=new Map(),rounds=new Map(),connected=true
- async function open(){
+ async function open(pathname='/'){
   let elements=new Map(['main','dialog','#sound','#alert','#coach-dialog','#coach-content'].map(selector=>[selector,{innerHTML:'',textContent:'',open:false,setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false}}]))
   let document={querySelector:q=>elements.get(q)||null,querySelectorAll:()=>[],addEventListener(){},hidden:false}
-  return boot({...engine,...wallet,...performanceHelpers,...coachHelpers,...presentationHelpers,odds:()=>[]},{document,location:{protocol:'http:',pathname:'/'},window:{},crypto,
+  return boot({...engine,...wallet,...performanceHelpers,...coachHelpers,...presentationHelpers,odds:()=>[]},{document,location:{protocol:'http:',pathname},window:{},crypto,
    localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},
    Worker:class{postMessage(){this.onmessage?.({data:analysis})} terminate(){}},
    fetch:async(path,options)=>{
@@ -46,7 +46,16 @@ function harness(settings,analysis={odds:[],hiLo:null}){
    }
   })
  }
- return {open,rounds,setConnected:value=>connected=value,backend:()=>copy(backend)}
+ return {open,storage,rounds,setConnected:value=>connected=value,backend:()=>copy(backend)}
+}
+{
+ const upgrade=harness({})
+ upgrade.storage.set('Felt.resume.v1:/games/Felt.html',JSON.stringify(fixture([7,9,20,6])))
+ const game=await upgrade.open('/games/SlopJack.html')
+ assert.equal(game.state().g.id,'saved-round')
+ game.persist()
+ await game.drain()
+ assert.ok(upgrade.storage.has('SlopJack.resume.v1:/games/SlopJack.html'))
 }
 let test=harness(fixture([7,9,20,6,33,46,7,9,9,9])),app=await test.open()
 {

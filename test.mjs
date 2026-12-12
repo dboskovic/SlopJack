@@ -81,13 +81,13 @@ for(let decks of [1,2,6,8]){
  assert.equal(v.win+v.loss+v.push,50001)
  console.log(decks,v.net/v.N)
 }
-let js=fs.readFileSync('Felt.html','utf8').split('<script type=module>')[1].split('</script>')[0]
+let js=fs.readFileSync('SlopJack.html','utf8').split('<script type=module>')[1].split('</script>')[0]
 let {encode,decode}=Function(js.slice(js.indexOf('function varint'),js.indexOf('const db=await'))+';return {encode,decode}')()
 for(let len of [1,99,4040,4058,4061,4544,5000,8000,9000,100000,1000000]){
  let data={rounds:[{id:'test',running:2}],text:'a'.repeat(len)}
  let snapshot=encode(data)
  assert.deepEqual(decode(snapshot),data)
- fs.writeFileSync('/tmp/felttest'+len+'.sqlite',snapshot.buf)
+ fs.writeFileSync('/tmp/slopjacktest'+len+'.sqlite',snapshot.buf)
 }
 
 await import('./test_bank.mjs')
@@ -109,10 +109,10 @@ await import('./test_presentation.mjs')
 await import('./test_bust_audio.mjs')
 await import('./test_shuffle.mjs')
 
-const portable=fs.readFileSync('Felt.html','utf8')
+const portable=fs.readFileSync('SlopJack.html','utf8')
 assert(portable.includes(fs.readFileSync('table3d.js','utf8').replaceAll('</script','<\\/script')))
 assert(!portable.includes('src=table3d.js'))
-const graphics=Function(portable.split('<script>')[1].split('</script>')[0]+';return FeltScene')()
+const graphics=Function(portable.split('<script>')[1].split('</script>')[0]+';return SlopJackScene')()
 assert.equal(typeof graphics.mount,'function')
 assert.equal(typeof graphics.pick,'function')
 assert.equal(typeof graphics.drag,'function')

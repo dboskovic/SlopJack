@@ -1,6 +1,6 @@
 import os, json, tempfile, io, sqlite3
 with tempfile.TemporaryDirectory() as tmp:
-    os.environ['FELT_DB']=tmp+'/db'
+    os.environ['SLOPJACK_DB']=tmp+'/db'
     from server import Handler
     h=Handler.__new__(Handler)
     replies=[]

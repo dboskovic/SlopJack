@@ -54,7 +54,7 @@ assert.equal(sources.at(-1).startAt,11)
 assert.equal(sources.at(-1).stopAt,14)
 assert.equal(recorded.voices(),2)
 recorded.stopSounds('table');assert.equal(recorded.voices(),0)
-let portable=fs.readFileSync('Felt.html','utf8')
+let portable=fs.readFileSync('SlopJack.html','utf8')
 assert(portable.includes('data:audio/mpeg;base64,'+fs.readFileSync('bust.mp3').toString('base64')))
 console.log('Provided MP3 playback, portable embedding and elastic sound timing passed')
 

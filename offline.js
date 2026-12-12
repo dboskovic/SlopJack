@@ -34,6 +34,7 @@ function decode({buf,size}){
  return JSON.parse(new TextDecoder().decode(bytes))
 }
 const db=await new Promise((resolve,reject)=>{
+ // Keep the existing database name so upgrades retain hand history.
  let q=indexedDB.open('FeltPractice',1)
  q.onupgradeneeded=()=>q.result.createObjectStore('sqlite')
  q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)

@@ -1,4 +1,4 @@
-name: Build Felt
+name: Build SlopJack
 on:
   push:
     branches: [main]
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: browser
-          path: Felt.html
+          path: SlopJack.html
           if-no-files-found: error
           retention-days: 7
 
@@ -40,10 +40,10 @@ jobs:
         include:
           - platform: macOS
             runner: macos-latest
-            asset: Felt-macOS.zip
+            asset: SlopJack-macOS.zip
           - platform: Windows
             runner: windows-latest
-            asset: Felt-Windows-x64.zip
+            asset: SlopJack-Windows-x64.zip
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -92,7 +92,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-    concurrency: felt-release
+    concurrency: slopjack-release
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -109,11 +109,11 @@ jobs:
             echo "A newer commit is already on main. Skipping release."
             exit 0
           fi
-          unzip -tq Felt-macOS.zip
-          unzip -tq Felt-Windows-x64.zip
-          sha256sum Felt.html Felt-macOS.zip Felt-Windows-x64.zip > SHA256SUMS
+          unzip -tq SlopJack-macOS.zip
+          unzip -tq SlopJack-Windows-x64.zip
+          sha256sum SlopJack.html SlopJack-macOS.zip SlopJack-Windows-x64.zip > SHA256SUMS
           gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" \
             --target "$GITHUB_SHA" --latest \
-            --title "Felt · build $GITHUB_RUN_NUMBER" \
+            --title "SlopJack · build $GITHUB_RUN_NUMBER" \
             --notes "Built from $GITHUB_SHA. Extract the desktop ZIP before opening the app. The Mac app is ad hoc signed and the Windows app is unsigned." \
-            Felt.html Felt-macOS.zip Felt-Windows-x64.zip SHA256SUMS
+            SlopJack.html SlopJack-macOS.zip SlopJack-Windows-x64.zip SHA256SUMS

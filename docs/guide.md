@@ -1,6 +1,6 @@
-# Felt player and developer guide
+# SlopJack player and developer guide
 
-[Downloads and quick start](../README.md) · [Latest release](https://github.com/dboskovic/felt/releases/latest) · [Build status](https://github.com/dboskovic/felt/actions/workflows/build.yml)
+[Downloads and quick start](../README.md) · [Latest release](https://github.com/dboskovic/SlopJack/releases/latest) · [Build status](https://github.com/dboskovic/SlopJack/actions/workflows/build.yml)
 
 Each push to `main` starts all three builds. The download links update together when all three pass their checks.
 
@@ -22,7 +22,7 @@ Use Node 22, `npm ci`, stable Rust with Cargo and the native Tauri build prerequ
 
 ## Browser
 
-Download Felt.html and open it in a current desktop browser. No install or network needed. Use a regular window and the same browser profile and file location for each session. Browser storage contains a SQLite snapshot. Use History → Download SQLite for a permanent copy before clearing site data. Use one tab at a time.
+Download SlopJack.html and open it in a current desktop browser. No install or network needed. Use a regular window and the same browser profile and file location for each session. Browser storage contains a SQLite snapshot. Use History → Download SQLite for a permanent copy before clearing site data. Use one tab at a time.
 
 For a separate, file-backed database, double-click Play.command on macOS or run python3 server.py 8765 --open with Python 3.11 or newer. Leave that terminal running while you play. This version writes practice.sqlite beside server.py. The builds have independent histories.
 
@@ -112,4 +112,4 @@ FROM decisions WHERE guided = 0
 GROUP BY situation, up ORDER BY decisions DESC;
 ```
 
-All playable builds include Three.js locally. The license is in THREE-LICENSE.txt. After editing src/table.js, src/stock.mjs or src/art.js, run `npm ci` once and `npm run build` to bundle table3d.js and regenerate Felt.html. For changes outside the 3D renderer, `python3 build.py` reuses the checked-in bundle. Run `npm test` for the game and server checks.
+All playable builds include Three.js locally. The license is in THREE-LICENSE.txt. After editing src/table.js, src/stock.mjs or src/art.js, run `npm ci` once and `npm run build` to bundle table3d.js and regenerate SlopJack.html. For changes outside the 3D renderer, `python3 build.py` reuses the checked-in bundle. Run `npm test` for the game and server checks.

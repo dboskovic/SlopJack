@@ -11,14 +11,20 @@ const suit=c=>'♠♥♦♣'[Math.floor(c/13)],face=c=>['','A',2,3,4,5,6,7,8,9,1
 const short=arr=>arr.map(c=>face(c)+suit(c)).join(' ')
 const offline=location.protocol==='file:'
 async function api(path,p){
- if(globalThis.feltDesktop)return globalThis.feltDesktop.request(path,p)
+ if(globalThis.slopJackDesktop)return globalThis.slopJackDesktop.request(path,p)
  if(offline)return localAPI(path,p)
  let res=await fetch('/'+path,p?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}:{})
  if(!res.ok)throw Error('Database request failed')
  return res.json()
 }
-const recoveryKey='Felt.resume.v1:'+location.pathname
-function readRecovery(){try{return JSON.parse(localStorage.getItem(recoveryKey))}catch{return null}}
+const recoveryKey='SlopJack.resume.v1:'+location.pathname
+function readRecovery(){
+ try{
+  // Look for the pre-rename checkpoint when upgrading in the same browser.
+  const previousPath=location.pathname.replace(/\/SlopJack\.html$/i,'/Felt.html')
+  return JSON.parse(localStorage.getItem(recoveryKey)??localStorage.getItem('Felt.resume.v1:'+previousPath))
+ }catch{return null}
+}
 function writeRecovery(snapshot){if(liveTable)return;try{localStorage.setItem(recoveryKey,JSON.stringify(snapshot??checkpoint()))}catch{}}
 let saves=Promise.resolve()
 function save(path,p){
@@ -163,7 +169,7 @@ function checkpoint(){
 }
 function persist(){if(liveTable)return;let snapshot=checkpoint();writeRecovery(snapshot);save('settings',snapshot)}
 updateSoundButton()
-const workerFor=()=>globalThis.feltDesktop?.worker()??new Worker('./worker.mjs',{type:'module'})
+const workerFor=()=>globalThis.slopJackDesktop?.worker()??new Worker('./worker.mjs',{type:'module'})
 function compute(resuming=false){
  worker?.terminate();oddsData=hiLoData=null;if(!resuming)seen=guide
  if(g.done){
@@ -354,7 +360,7 @@ function selectChip(button){
 }
 function endChipPointer(cancelled=false){
  let pointer=chipPointer;if(!pointer)return
- chipPointer=null;pointer.ghost?.remove();globalThis.FeltScene?.drag(null)
+ chipPointer=null;pointer.ghost?.remove();globalThis.SlopJackScene?.drag(null)
  document.querySelectorAll('.chip-drop-valid,.chip-drop-invalid').forEach(button=>button.classList.remove('chip-drop-valid','chip-drop-invalid'))
  if(cancelled)return
  if(pointer.dragging){
@@ -373,7 +379,7 @@ function endChipPointer(cancelled=false){
 function pickChip(event,el){
  const button=el?.closest('[data-chip-zone]')
  if(!el?.closest('.felt[data-view]')||(!button&&el.closest('button,select,input')))return button
- return globalThis.FeltScene?.pick(event.clientX,event.clientY)??button
+ return globalThis.SlopJackScene?.pick(event.clientX,event.clientY)??button
 }
 document.addEventListener('pointerdown',event=>{
  let button=pickChip(event,event.target)
@@ -389,7 +395,7 @@ document.addEventListener('pointermove',event=>{
   ghost.innerHTML=chipFace(chipDenominations.find(chip=>chip.value===chipSelection.value))+'<b>× '+chipSelection.count+'</b>';document.body.appendChild(ghost)
  }
  if(!pointer.dragging)return
- pointer.ghost.classList.toggle('mesh-drag',!!globalThis.FeltScene?.drag(pointer.button,event.clientX,event.clientY,chipSelection.count))
+ pointer.ghost.classList.toggle('mesh-drag',!!globalThis.SlopJackScene?.drag(pointer.button,event.clientX,event.clientY,chipSelection.count))
  pointer.ghost.style.left=event.clientX+'px';pointer.ghost.style.top=event.clientY+'px'
  document.querySelectorAll('.chip-drop-valid,.chip-drop-invalid').forEach(button=>button.classList.remove('chip-drop-valid','chip-drop-invalid'))
  pointer.target=pickChip(event,document.elementFromPoint(event.clientX,event.clientY))
@@ -607,7 +613,7 @@ function animateTable(previous){
   }
  }
  let source=($('.shoe-top')||$('.shoe')).getBoundingClientRect()
- let sweep=opening&&!reduced&&previous.size&&felt.dataset.view?globalThis.FeltScene?.collect(realSpeed)||0:0
+ let sweep=opening&&!reduced&&previous.size&&felt.dataset.view?globalThis.SlopJackScene?.collect(realSpeed)||0:0
  if(sweep){
   for(let event of schedule.values())event.delay+=sweep
   playSound('card',sweep*.55,'table')
@@ -718,7 +724,7 @@ function table(){
  <div class=arc></div>
  ${liveTable?'<button class=replay-exit data-do=return-live>Replay · Exit ↗</button>':''}
  <div class=shoe-station style="--shoe-scale:${1.14+r.decks*.205}"><div id=shoe-panel>${countView()}</div>${shoeView()}</div>
- ${!g?`<div class=intro><div class=club-mark>Felt<small>Blackjack Club</small></div><div class=fan>${card()}${card(0)}${card()}</div><div class=engrave>♦ &nbsp; BLACKJACK PAYS ${r.pay===1.5?'3 TO 2':'6 TO 5'} &nbsp; ♦</div>
+ ${!g?`<div class=intro><div class=club-mark>SlopJack<small>Blackjack Club</small></div><div class=fan>${card()}${card(0)}${card()}</div><div class=engrave>♦ &nbsp; BLACKJACK PAYS ${r.pay===1.5?'3 TO 2':'6 TO 5'} &nbsp; ♦</div>
  ${wagerView()}</div>`:
  `<div class=table-scene><div class=dealer style="--draws:${Math.max(1,g.dealer.length-2)}"><div class=cap>Dealer <i class=hand-total ${showTotals?'':'hidden'}>${active?dealerName(val(g.dealer[0])===1?11:val(g.dealer[0])):total(g.dealer)}</i></div>${cards(active?[g.dealer[0],null]:g.dealer,keysFor(g.dealer),'dealer')}</div>
  ${active?`<div class=engrave>BLACKJACK PAYS ${r.pay===1.5?'3 TO 2':'6 TO 5'}</div>`:`<div class=result-slot>${outcomeView(net)}</div>`}
@@ -911,7 +917,7 @@ function render(){
   let current=$('.seat.current'),seats=$('.seats')
   if(current&&seats.scrollWidth>seats.clientWidth)seats.scrollLeft=current.offsetLeft-seats.offsetLeft-(seats.clientWidth-current.offsetWidth)/2
  }
- if(tab==='play')globalThis.FeltScene?.mount($('.felt'),cameraView,r)
+ if(tab==='play')globalThis.SlopJackScene?.mount($('.felt'),cameraView,r)
  animateTable(previous)
 }
 async function reload(){await saves.catch(()=>{});historyData=await api('history');if(tab!=='play')render()}

@@ -10,23 +10,23 @@ dist = root / 'dist'
 dist.mkdir(exist_ok=True)
 
 def mac():
-    app = dist / 'Felt.app'
-    source = target / 'universal-apple-darwin/release/bundle/macos/Felt.app'
-    binary = source / 'Contents' / 'MacOS' / 'felt'
+    app = dist / 'SlopJack.app'
+    source = target / 'universal-apple-darwin/release/bundle/macos/SlopJack.app'
+    binary = source / 'Contents' / 'MacOS' / 'slopjack'
     archs = subprocess.check_output(['lipo', '-archs', binary], text=True).split()
     if not {'arm64', 'x86_64'}.issubset(archs):
         raise RuntimeError(f'Expected a universal Mac app, found {archs}')
     subprocess.run(['ditto', source, app], check=True)
     subprocess.run(['codesign', '--force', '--sign', '-', app], check=True)
     subprocess.run(['codesign', '--verify', '--deep', '--strict', app], check=True)
-    subprocess.run(['ditto', '-c', '-k', '--keepParent', app, dist / 'Felt-macOS.zip'], check=True)
+    subprocess.run(['ditto', '-c', '-k', '--keepParent', app, dist / 'SlopJack-macOS.zip'], check=True)
 
 def windows(triple):
     release = target / triple / 'release'
-    files = {'Felt.exe': release / 'felt.exe', 'THREE-LICENSE.txt': root / 'THREE-LICENSE.txt'}
+    files = {'SlopJack.exe': release / 'slopjack.exe', 'THREE-LICENSE.txt': root / 'THREE-LICENSE.txt'}
     if triple.endswith('gnu') or triple.endswith('gnullvm'):
         files['WebView2Loader.dll'] = release / 'WebView2Loader.dll'
-    with zipfile.ZipFile(dist / 'Felt-Windows-x64.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+    with zipfile.ZipFile(dist / 'SlopJack-Windows-x64.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         for name, path in files.items():
             archive.write(path, name)
 

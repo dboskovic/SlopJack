@@ -17,8 +17,8 @@ if(!mac){
  }
 }
 document.body.prepend(bar)
-const workerURL=URL.createObjectURL(new Blob([FELT_WORKER],{type:'text/javascript'}))
-window.feltDesktop={
+const workerURL=URL.createObjectURL(new Blob([SLOPJACK_WORKER],{type:'text/javascript'}))
+window.slopJackDesktop={
  worker:()=>new Worker(workerURL),
  request:(path,payload)=>core.invoke('practice',{path,payload:payload??null})
 }
@@ -32,5 +32,5 @@ try{
  await import('../app.mjs')
 }catch(error){
  console.error(error)
- document.querySelector('#alert').textContent='Felt could not load. Check local storage and reopen the app.'
+ document.querySelector('#alert').textContent='SlopJack could not load. Check local storage and reopen the app.'
 }

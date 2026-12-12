@@ -1,12 +1,12 @@
 {
-  "productName": "Felt",
+  "productName": "SlopJack",
   "version": "1.0.0",
   "identifier": "com.felt.blackjackpractice",
   "build": {"beforeBuildCommand":"npm run desktop:assets","frontendDist":"../dist/ui"},
   "app": {
     "withGlobalTauri": true,
     "windows": [{
-      "label":"main","title":"Felt","width":1280,"height":820,"minWidth":900,"minHeight":660,
+      "label":"main","title":"SlopJack","width":1280,"height":820,"minWidth":900,"minHeight":660,
       "center":true,"decorations":false,"backgroundColor":"#101416"
     }],
     "security": {

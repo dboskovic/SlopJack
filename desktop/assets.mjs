@@ -12,5 +12,5 @@ await writeFile(output+'/index.html',html.replace('<header>', '<link rel=stylesh
 const worker=await build({entryPoints:['worker.mjs'],bundle:true,minify:true,write:false})
 await build({entryPoints:['desktop/window.mjs'],bundle:true,minify:true,format:'esm',
  target:['safari17','chrome115'],outfile:output+'/desktop.js',
- define:{FELT_WORKER:JSON.stringify(worker.outputFiles[0].text)}})
+ define:{SLOPJACK_WORKER:JSON.stringify(worker.outputFiles[0].text)}})
 await copyFile('desktop/window.css',output+'/window.css')

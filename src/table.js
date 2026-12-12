@@ -92,7 +92,7 @@ class Table{
  constructor(){
   const canvas=document.createElement('canvas')
   canvas.className='table-canvas';canvas.setAttribute('aria-hidden','true')
-  this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:globalThis.feltDesktop?'high-performance':'low-power'})
+  this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:globalThis.slopJackDesktop?'high-performance':'low-power'})
   this.renderer.shadowMap.enabled=true
   this.renderer.shadowMap.type=T.PCFShadowMap
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.fallback()})
@@ -241,7 +241,7 @@ class Table{
      c.lineWidth=r===155?3:5;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke()
     }
     c.font='130px Georgia';c.fillText('♠',0,-12)
-    c.font='bold 30px Georgia';c.fillText('F E L T',0,83)
+    c.font='bold 30px Georgia';c.fillText('SLOPJACK',0,83,212)
    }))
    for(let side of [-1,1]){
     const spot=this.point(w/2+side*Math.min(w*.153,210),h*.573)

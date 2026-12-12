@@ -49,5 +49,5 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![practice, export_database])
         .run(tauri::generate_context!())
-        .expect("Failed to launch Felt");
+        .expect("Failed to launch SlopJack");
 }

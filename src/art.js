@@ -95,7 +95,7 @@ export function chipArt(color,label,edge=false){
    c.setLineDash([8,7]);ring(c,133,'#fcf2cc',4);c.setLineDash([])
    const ink=color==='#efe4c8'?'#392e21':'#fff4d9'
    disc(c,0,0,116,'#0002');ring(c,110,ink,2)
-   letters(c,'FELT',84,25,0,ink);letters(c,'CLUB',84,23,Math.PI,ink)
+   letters(c,'SLOPJACK',84,21,0,ink);letters(c,'CLUB',84,23,Math.PI,ink)
    c.font='bold 76px Georgia';c.fillStyle=ink;c.fillText(label,0,3,208)
    for(let side of [-1,1])disc(c,side*90,-48,4,ink)
   }
