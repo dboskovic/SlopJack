@@ -1,0 +1,14 @@
+/* Transparent title strip. The chart, its history bars, and menu keep their hit targets. */
+.window-chrome{position:fixed;inset:0 0 auto;display:flex;height:34px;z-index:18;user-select:none}
+.window-chrome .grip{flex:1}
+.window-chrome button{border:0;border-radius:0;background:transparent;width:46px;height:34px;font:17px "Segoe UI",sans-serif;padding:0}
+.window-chrome button:hover{background:#ffffff22}
+.window-chrome button:last-child:hover{background:#c42b1c}
+.desktop .play>.performance{z-index:19}
+.desktop.mac #menu-toggle{top:9px}
+.desktop.mac #menu{top:58px}
+.desktop.windows #menu-toggle{top:38px}
+.desktop.windows #menu{top:86px;max-height:calc(100dvh - 100px)}
+.desktop main:not(.play){padding-top:28px}
+.desktop main:not(.play) .heading{margin-top:22px}
+.desktop .play>.replay-exit{top:38px}

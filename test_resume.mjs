@@ -230,11 +230,14 @@ console.log('Player/dealer bust detection and soft-hand sound exclusion passed')
  const store=harness({r:{...engine.defaults,decks:1,burn:true,cut:50,spread:0},bank,wager:25})
  let game=await store.open()
  game.start()
+ assert.match(game.shoeView(),/data-discarded=1 /) // burn only
  let original=copy(game.state().s),firstHand=copy(game.state().g.hands)
  do{
   while(!game.state().g.done)await game.choose('Stand')
   if(engine.needsShuffle(game.state().s,game.state().r))break
+  const used=52-game.state().s.cards.length
   game.start()
+  assert(game.shoeView().includes('data-discarded='+used+' '))
  }while(true)
  await game.drain()
  let [saved]=game.snapshot().shoeArchive
@@ -245,6 +248,7 @@ console.log('Player/dealer bust detection and soft-hand sound exclusion passed')
  game.start()
  await game.drain()
  game=await store.open();await game.drain()
+ assert.match(game.shoeView(),/data-discarded=1 /) // new shoe after reload
  const before=copy(game.snapshot()),count=store.rounds.size
  game.replayShoe(0)
  assert.deepEqual(game.state().s.cards,original.cards)

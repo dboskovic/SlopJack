@@ -1,0 +1,6 @@
+{
+  "app":{"windows":[{
+    "label":"main","title":"Felt","width":1280,"height":820,"minWidth":900,"minHeight":660,
+    "center":true,"titleBarStyle":"Overlay","hiddenTitle":true,"decorations":true,"backgroundColor":"#101416"
+  }]}
+}

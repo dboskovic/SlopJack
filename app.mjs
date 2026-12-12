@@ -3,7 +3,7 @@ import {dealingSchedule,glassSamples,dealerStretch} from './presentation.mjs'
 import {coachLimit,coachWarning} from './coach.mjs'
 import {performanceLimit,performanceRound,performanceRecords,appendPerformance,performancePlot} from './performance.mjs'
 import {createBank,buyChips,settleChips,recoverBank,cashOut,repayCredit,chipDenominations,chipBreakdown,ensureBank,inventoryValue,mergeChips,chipExchange,exchangeChips,stageChips,stageExact,returnChips,clearStaged,takeWager,reserveRound,chipStackLayout} from './bank.mjs'
-const $=q=>document.querySelector(q),main=$('main'),dialog=$('dialog'),uid=()=>crypto.randomUUID()
+const $=q=>document.querySelector(q),main=$('main'),dialog=$('dialog'),uid=()=>crypto.randomUUID?.()??Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 const signed=(n,k=0)=>(n>0?'+':'')+Number(n).toFixed(k), money=n=>signed(+Number(n).toFixed(2),Number.isInteger(n)?0:1)+' u'
 const dollars=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:n%100?2:0,maximumFractionDigits:2}).format(n/100)
 const pct=n=>(100*n).toFixed(1)+'%',tone=n=>n>0?'good':n<0?'bad':''
@@ -11,6 +11,7 @@ const suit=c=>'♠♥♦♣'[Math.floor(c/13)],face=c=>['','A',2,3,4,5,6,7,8,9,1
 const short=arr=>arr.map(c=>face(c)+suit(c)).join(' ')
 const offline=location.protocol==='file:'
 async function api(path,p){
+ if(globalThis.feltDesktop)return globalThis.feltDesktop.request(path,p)
  if(offline)return localAPI(path,p)
  let res=await fetch('/'+path,p?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}:{})
  if(!res.ok)throw Error('Database request failed')
@@ -162,7 +163,7 @@ function checkpoint(){
 }
 function persist(){if(liveTable)return;let snapshot=checkpoint();writeRecovery(snapshot);save('settings',snapshot)}
 updateSoundButton()
-const workerFor=()=>new Worker('./worker.mjs',{type:'module'})
+const workerFor=()=>globalThis.feltDesktop?.worker()??new Worker('./worker.mjs',{type:'module'})
 function compute(resuming=false){
  worker?.terminate();oddsData=hiLoData=null;if(!resuming)seen=guide
  if(g.done){
@@ -505,7 +506,8 @@ async function choose(action,approval=null){
 }
 
 function card(c,key,owner,index=0){
- let seed=(c??9)*17+index*13+(owner==='dealer'?7:0)
+ // Revealing the hole card must not change its resting angle or offset.
+ let seed=(owner==='dealer'&&index===1?9:(c??9))*17+index*13+(owner==='dealer'?7:0)
  let data=key?` data-face="${c??-1}" data-card="${key}" data-owner="${owner}" style="--card-angle:${((seed%11)-5)*.45}deg;--card-x:${seed%5-2}px;--card-y:${index*3+(seed%5)-2}px;--dealer-draw:${Math.max(0,index-1)}"`:''
  if(c==null)return '<div class="card back"'+data+'></div>'
  let t=suit(c),corner='<b>'+face(c)+'<small>'+t+'</small></b>'
@@ -521,12 +523,32 @@ const cards=(arr,keys,owner)=>'<div class=cards role=img aria-label="'+arr.map(c
 function cardPositions(){
  return new Map([...document.querySelectorAll('.felt [data-card]')].map(el=>[el.dataset.card,el.getBoundingClientRect()]))
 }
-function updateShoeVisual(remaining){let shoe=$('.shoe');if(shoe)shoe.outerHTML=shoeView(remaining)}
+function shoeCount(remaining,reached){
+ return `${remaining} CARDS${s?.burned?.length?' · 1 BURNED':''}${reached?' · SHUFFLE NEXT':''}`
+}
+function shoeLabel(remaining,cut,reached){
+ return `Shoe: ${remaining} cards remaining out of ${r.decks*52}. Yellow cut card at approximately ${cut} cards remaining${reached?', ready to shuffle':''}.`
+}
+function updateShoeVisual(remaining){
+ const shoe=$('.shoe')
+ if(!shoe)return
+ if(!shoe.closest('[data-view]')||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  shoe.outerHTML=shoeView(remaining)
+  return
+ }
+ // The model advances its own instanced stock. Updating only the text node
+ // avoids replacing hundreds of invisible layers and rebuilding all meshes.
+ const cut=Number(shoe.dataset.cutRemaining),reached=s.recycled||remaining<=cut
+ shoe.dataset.remaining=remaining
+ shoe.dataset.cutReached=reached
+ shoe.setAttribute('aria-label',shoeLabel(remaining,cut,reached))
+ shoe.querySelector('.shoe-caption span').firstChild.data=shoeCount(remaining,reached)
+}
 function bustSoundKeys(){
  if(!g)return new Set()
  return new Set([...g.hands.map(hand=>hand.cards),g.dealer].filter(hand=>score(hand).n>21).map(hand=>keysFor(hand).at(-1)))
 }
-function animateShuffle(felt,previous,source){
+function animateShuffle(felt,previous,source,delay=0){
  const duration=realSpeed?2200:1100,rect=felt.getBoundingClientRect()
  const x=rect.width/2,y=rect.height*.35
  const targetX=source.x+source.width/2-rect.x-x,targetY=source.y+source.height/2-rect.y-y
@@ -554,11 +576,11 @@ function animateShuffle(felt,previous,source){
    {offset:.8,opacity:1,transform:pose(0,z)},
    {offset:1,opacity:0,transform:pose(targetX,targetY+z,-13,.65)}
   ]
-  cardAnimations.push(el.animate(frames,{duration,fill:'both'}))
+  cardAnimations.push(el.animate(frames,{duration,delay,fill:'both'}))
  }
- cardAnimations.push($('.shoe-pack').animate([{opacity:0},{offset:.84,opacity:0},{opacity:1}],{duration,fill:'both'}))
- playSound('shuffle',duration*.34,'table')
- playSound('card',duration*.83,'table')
+ cardAnimations.push($('.shoe-pack').animate([{opacity:0},{offset:.84,opacity:0},{opacity:1}],{duration,delay,fill:'both'}))
+ playSound('shuffle',delay+duration*.34,'table')
+ playSound('card',delay+duration*.83,'table')
  return duration
 }
 function animateTable(previous){
@@ -577,10 +599,22 @@ function animateTable(previous){
  let schedule=new Map(dealingSchedule(order.map(key=>{let el=elements.find(el=>el.dataset.card===key);return {key,owner:el?.dataset.owner,flip:reveals.includes(el)}}),realSpeed,opening?(r.seats+1)*2:0).map(event=>[event.key,event]))
  let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,visualRemaining=s.cards.length+fresh.length
  if(fresh.length&&(!reduced||realSpeed))updateShoeVisual(visualRemaining)
+ if(!reduced&&felt.dataset.view){
+  // Leave enough time for one card to clear the gate before the next draw.
+  for(const event of schedule.values()){
+   event.delay*=realSpeed?1.6:1.45
+   event.duration*=realSpeed?1.6:1.45
+  }
+ }
  let source=($('.shoe-top')||$('.shoe')).getBoundingClientRect()
+ let sweep=opening&&!reduced&&previous.size&&felt.dataset.view?globalThis.FeltScene?.collect(realSpeed)||0:0
+ if(sweep){
+  for(let event of schedule.values())event.delay+=sweep
+  playSound('card',sweep*.55,'table')
+ }
  if(opening&&shufflePending){
   if(!reduced){
-   let duration=animateShuffle(felt,previous,source)
+   let duration=animateShuffle(felt,sweep?new Map():previous,source,sweep)
    for(let event of schedule.values())event.delay+=duration
   }else playSound('shuffle',0,'table')
  }
@@ -595,8 +629,14 @@ function animateTable(previous){
   let timing=schedule.get(key),delay=timing?.delay||0,frames,options={duration:timing?.duration||340,delay:0,easing:'cubic-bezier(.2,.7,.25,1)',fill:'both'},cover
   if(isNew){
    playSound('card',delay+70,'table')
-   frames=reduced?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translate(${source.x+source.width/2-rect.x-rect.width/2}px,${source.y-rect.y}px) rotate(-15deg) scale(.65)`},{opacity:1,transform:'translate(0,0) rotate(0) scale(1)'}]
+   // WebGL only needs a clock. Keep the DOM anchor at the final position.
+   if(felt.dataset.view&&!reduced)frames=[{opacity:1},{opacity:1}]
+   else frames=reduced?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translate(${source.x+source.width/2-rect.x-rect.width/2}px,${source.y-rect.y}px) rotate(-15deg) scale(.65)`},{opacity:1,transform:'translate(0,0) rotate(0) scale(1)'}]
    options.delay=delay;if(reduced)options.duration=1
+  }else if(flip&&felt.dataset.view&&!reduced){
+   playSound('card',delay+70,'table')
+   frames=[{opacity:1},{opacity:1}]
+   options.delay=delay
   }else if(flip){
    playSound('card',delay+70,'table')
    cover=document.createElement('div');cover.className='card back dealer-hole-back';cover.setAttribute('aria-hidden','true');el.appendChild(cover)
@@ -609,7 +649,15 @@ function animateTable(previous){
   }
   if(frames){
    if(isNew&&busts.has(key))playSound('bust',delay+options.duration,'table')
-   let animation=el.animate(frames,options);cardAnimations.push(animation)
+   if(felt.dataset.view&&(isNew||flip))options.easing='linear'
+   let animation=el.animate(frames,options)
+   if(flip&&felt.dataset.view&&!reduced)animation.id='reveal'
+   if(isNew&&!reduced){
+    animation.id='deal'
+    el.dataset.drawOrder=order.indexOf(key)
+    el.dataset.stock=s.cards.length+fresh.length
+   }
+   cardAnimations.push(animation)
    animation.finished.then(()=>{
     cover?.remove()
     if(run===animationRun&&isNew)updateShoeVisual(--visualRemaining)
@@ -648,10 +696,12 @@ function guideControl(){return `<div class=helper-controls><label class=toggle>S
  <div class=coach-settings><label class=toggle>Dealer Coach<input type=checkbox id=coach-enabled ${coachEnabled?'checked':''}></label><div id=coach-options ${coachEnabled?'':'hidden'}><label class=coach-limit>EV loss threshold <span><input id=coach-threshold type=number min=0 max=1000 step=0.1 value=${coachThreshold} aria-label="Dealer Coach EV loss threshold"> %</span></label><small>Lost expected value as a percentage of your original bet.</small></div></div></div>`}
 function metric(label,value){return `<div><small>${label}</small><strong>${value}</strong></div>`}
 function shoeView(remaining=s?.cards.length??r.decks*52){
+ const onTable=g?g.dealer.length+g.hands.reduce((n,h)=>n+h.cards.length,0):0
+ const discarded=Math.max(0,r.decks*52-(s?.cards.length??r.decks*52)-onTable)
  let cut=s?.cut??shufflePoint(r),cutDepth=Math.min(remaining,cut),reached=s?.recycled||remaining<=cut
- return `<div class=shoe data-remaining=${remaining} data-cut-remaining=${cut} data-cut-reached=${reached} style="--remaining:${remaining};--cut-depth:${cutDepth}" role=img aria-label="Shoe: ${remaining} cards remaining out of ${r.decks*52}. Yellow cut card at approximately ${cut} cards remaining${reached?', ready to shuffle':''}.">
+ return `<div class=shoe data-remaining=${remaining} data-discarded=${discarded} data-cut-remaining=${cut} data-cut-reached=${reached} style="--remaining:${remaining};--cut-depth:${cutDepth}" role=img aria-label="${shoeLabel(remaining,cut,reached)}">
  <div class=shoe-pack><div class=shoe-base></div>${Array.from({length:remaining},(_,i)=>`<div class=shoe-leaf data-shoe-card=${i+1} style="--layer:${i+1}" aria-hidden=true><i class=leaf-front></i><i class=leaf-back></i><i class=leaf-left></i><i class=leaf-side></i></div>`).join('')}${remaining?`<div class=shoe-cut-card></div><div class="card shoe-top ${reached?'cut-exposed':'back'}">${reached?'<span>CUT</span>':''}</div>`:''}</div>
- <div class=shoe-caption>${r.decks} DECK SHOE <span>${remaining} CARDS${s?.burned?.length?' · 1 BURNED':''}${reached?' · SHUFFLE NEXT':''}</span></div></div>`
+ <div class=shoe-caption>${r.decks} DECK SHOE <span>${shoeCount(remaining,reached)}</span></div></div>`
 }
 
 const wideTable=globalThis.matchMedia?.('(min-width: 960px)')

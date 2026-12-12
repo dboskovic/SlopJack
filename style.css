@@ -194,15 +194,15 @@ details{padding:12px 0;border-top:1px solid var(--border);font-size:14px}summary
 
 /* Full-bleed table and floating navigation */
 header{border:0}
-#menu-toggle{position:fixed;top:15px;left:16px;z-index:20;display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:50%;border-color:#eedfb438;background:#041e1ab3;color:#f4dfaf;box-shadow:0 4px 15px #00161338}
-#menu{inset:64px auto auto 14px;margin:0;width:min(335px,92vw);max-height:calc(100dvh - 80px);padding:18px;background:#102621;color:inherit;border:1px solid #d5c49240;border-radius:16px;box-shadow:0 20px 60px #0007;overflow:auto}
+#menu-toggle{position:fixed;top:15px;right:16px;z-index:20;display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:50%;border-color:#eedfb438;background:#041e1ab3;color:#f4dfaf;box-shadow:0 4px 15px #00161338}
+#menu{inset:64px 16px auto auto;margin:0;width:min(335px,92vw);max-height:calc(100dvh - 80px);padding:18px;background:#102621;color:inherit;border:1px solid #d5c49240;border-radius:16px;box-shadow:0 20px 60px #0007;overflow:auto}
 #menu nav{height:auto;justify-content:space-between;gap:0;margin:8px 0 14px}
 #menu nav button{padding:8px}
 #menu .header-controls>*{flex:1;background:#ffffff0a;border-color:#ffffff24}
 #preferences:not(:empty),#preferences>.toggle{margin-top:15px}
 #preferences .toggle{font-size:14px}
 #preferences p{font-size:12px;line-height:1.55;margin:14px 0 0}
-main:not(.play){padding-left:max(74px,5%)}
+main:not(.play){padding-right:max(74px,5%)}
 main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55px);--wing:clamp(267px,22vw,340px);--top:clamp(74px,10dvh,105px)}
 .play>.performance{position:absolute;inset:6px 19% auto;z-index:6;background:transparent;box-shadow:none;border:0;margin:0;padding:0}
 .play .performance-chart{height:calc(var(--top) - 31px)}
@@ -236,7 +236,9 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
 .play-layout .intro button{min-width:0;margin:0}
 .play-layout .intro .engrave{font-size:12px}
 .shoe-station,.port,.starboard{position:absolute;z-index:5}
-.shoe-station{top:calc(var(--top) + 8px);left:var(--edge);width:var(--wing);text-align:center}
+.shoe-station{top:calc(var(--top) + 8px);right:var(--edge);width:var(--wing);text-align:center}
+.felt:not([data-view]) .shoe-station{display:flex;flex-direction:column-reverse;align-items:center;gap:24px}
+.felt:not([data-view]) .shoe-station .shoe{position:relative;right:auto;top:0;transform:translateX(-15%)}
 #shoe-panel{height:55px}
 .count-readout{display:inline-flex;gap:22px;border:0;background:transparent;padding:0}
 .count-readout>div,.port .metrics>div{display:grid;justify-items:center;gap:1px}
@@ -244,10 +246,10 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
 .count-readout strong{font:24px Georgia;color:#f2dfaf}
 .shoe-station .shoe{top:66px;right:calc(50% - var(--w)*.35);--w:min(8.8dvh,80px,calc((30dvh - 79px)/var(--shoe-scale)))}
 .shoe-station .shoe-caption{top:calc(var(--stack-height)*.82 + var(--card-height)*.76 + 24px);right:-45px;left:-20px;transform:none;color:#e1d7acaa}
-.port{left:var(--edge);bottom:26%;width:var(--wing);max-height:29%;overflow:auto;scrollbar-width:thin}
+.port{right:var(--edge);bottom:26%;width:var(--wing);max-height:29%;overflow:auto;scrollbar-width:thin}
 .port .metrics{margin:10px 0 0;text-align:center}
 .port .metrics strong{font-size:16px}
-.starboard{right:var(--edge);top:45%;transform:translateY(-50%);width:var(--wing)}
+.starboard{left:var(--edge);top:45%;transform:translateY(-50%);width:var(--wing)}
 .strategy,.play-layout .review{background:linear-gradient(135deg,#0c3029ea,#061d1cde);border:1px solid #c8dbb935;box-shadow:0 14px 36px #00191340,inset 0 1px #fff1;border-radius:16px;padding:17px;color:#e7eee6;scrollbar-width:thin;overflow:auto}
 .strategy{max-height:66dvh}
 .strategy summary{cursor:pointer;font:20px Georgia;color:#f0dba9;list-style:none}
@@ -271,7 +273,7 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
  .play-layout .left .live .table-scene{
   --guide-width:clamp(340px,26vw,410px);
   width:calc(100% - var(--wing) - var(--guide-width) - 2 * var(--edge) - 16px);
-  margin-right:calc(var(--guide-width) - var(--wing))
+  margin-left:calc(var(--guide-width) - var(--wing))
  }
 }
 .strategy :is(td,th){padding:4px 2px;font-size:11px;border-color:#ffffff16}
@@ -328,8 +330,9 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
 }
 @media(max-width:700px){
  main.play{--top:76px;--wing:94px;--edge:8px}
- #menu-toggle{left:10px;top:10px;width:36px;height:36px}
- .play>.performance{left:56px;right:10px}
+ #menu-toggle{right:10px;top:10px;width:36px;height:36px}
+ #menu{inset:52px 10px auto auto}
+ .play>.performance{left:10px;right:56px}
  .play .performance-legend span:last-child{display:none}
  .play-layout .left{--w:clamp(54px,min(14vw,7.6dvh),70px);--rack:163px}
  .play-layout .left>.felt{height:max(720px,100dvh)}
@@ -347,13 +350,13 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
  .strategy:not([open]) summary:after{font-size:12px}
  .play-layout .left .live .table-scene{width:100%;grid-template-rows:calc(var(--w)/.704 + 44px) 1fr calc(var(--w)*2.32 + 65px)}
  .play-layout .live .engrave{display:none}
- .play-layout .table-scene>.dealer{transform:translateX(7vw)}
+ .play-layout .table-scene>.dealer{transform:translateX(-3vw)}
  .play-layout .table-scene>.dealer .dealer-draw{left:calc(3px - var(--dealer-draw)*min(var(--w)*.4,(43vw - 94px)/var(--draws)))}
  .play-layout .table-scene>.result-slot{margin-top:34px}
  .play-layout .port{--w:clamp(54px,min(14vw,7.6dvh),70px)}
  .play-layout .seat .repeat-chip{padding:7px 4px;white-space:nowrap;font-size:11px}
  .play-layout .seats{grid-row:3}
- .port{top:calc(var(--top) + var(--w,54px)*1.42 + 46px);bottom:auto;width:calc(100% - 100px);left:100px;pointer-events:none}
+ .port{top:calc(var(--top) + var(--w,54px)*1.42 + 46px);bottom:auto;width:calc(100% - 100px);right:100px;pointer-events:none}
  .review .brief-move{display:inline}
  .port .move-detail,.port .metrics,.port .decision-moves,.port .review h3{display:none}
  .play-layout .port .review{width:max-content;max-width:96%;margin:auto;padding:5px 10px;pointer-events:auto;border-radius:10px;font-size:11px}
@@ -381,8 +384,8 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
 .shoe-record{margin:10px 0;padding:14px}
 .shoe-record .line{font-size:13px}
 .shoe-record button,.replay-exit{color:var(--gold);border-color:#ebc58470;background:#0b2f28}
-.replay-exit{position:absolute;top:16px;right:16px;z-index:8;padding:7px 12px}
-@media(max-width:700px){.play:has(.replay-exit)>.performance{right:110px}.replay-exit{right:6px;font-size:12px}}
+.replay-exit{position:absolute;top:16px;left:16px;z-index:8;padding:7px 12px}
+@media(max-width:700px){.play:has(.replay-exit)>.performance{left:110px}.replay-exit{left:6px;font-size:12px}}
 /* The opening hand must land before the helpers reveal its values. */
 .felt:has(.shuffle-scene) .count-readout strong,
 .play-layout:has(.shuffle-scene) .strategy :is(#odds,#hilo-ev),
@@ -391,14 +394,16 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
 /* The visible meshes share their layout anchors with the accessible controls. */
 .table-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
 #camera-view{display:block;width:100%;margin:5px 0 15px}
-.play-layout .left>.felt[data-view]{background:#0e241c;--w:min(11.2dvh,9vw);--rack:max(182px,25.5dvh);padding-top:max(100px,15dvh)}
+/* The 3D mount changes top padding. A hidden scroll container can anchor
+   its contents to the old padding for a frame and offset every projection. */
+.play-layout .left>.felt[data-view]{overflow:clip;overflow-anchor:none;background:#0e241c;--w:min(11.2dvh,9vw);--rack:max(182px,25.5dvh);padding-top:max(100px,15dvh)}
 .felt[data-view]::before{background:radial-gradient(ellipse at 50% 44%,transparent 24%,#01070130 69%,#02050494 100%);opacity:1;mix-blend-mode:normal;z-index:-1}
 .felt[data-view] :is(.arc,.chip-formation,.shoe-pack,.fan,.shuffle-scene,.engrave){visibility:hidden}
 .felt[data-view] .cards{opacity:0}
 .felt[data-view] .chip-pile{cursor:pointer}
-.felt[data-view] .shoe-station{top:15%;width:min(22vw,290px)}
-.felt[data-view] .shoe-station .shoe{top:75px;--w:clamp(54px,9dvh,95px)}
-.felt[data-view] .shoe-caption{font-size:9px;white-space:nowrap}
+.felt[data-view] .shoe-station{top:38%;width:min(22vw,290px)}
+.felt[data-view] .shoe-station .shoe{top:min(-23px,-3.5dvh);right:calc(50% - var(--w)*.5);height:0;--w:clamp(54px,9dvh,95px)}
+.felt[data-view] .shoe-station .shoe-caption{top:0;left:-42px;right:-42px;line-height:1.1;font-size:9px;white-space:nowrap;pointer-events:none}
 .felt[data-view] .shoe-caption span{font-size:9px}
 .felt[data-view] .intro{width:100%;justify-content:space-around}
 .felt[data-view] .intro .club-mark{font-size:clamp(42px,7.4dvh,88px)}
@@ -417,7 +422,7 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
 .felt[data-view] .chip-rack .chip-pile>small{color:#f3e8c8;text-shadow:0 1px 3px #000}
 .felt[data-view] .hand-wagers,.felt[data-view] .hand-wagers>.bet-chips{height:max(64px,9.6dvh)}
 .play:has([data-view]) .performance{top:3px;--top:clamp(59px,8.8dvh,92px)}
-.play:has([data-view]) .starboard{top:46%;right:1.6vw}
+.play:has([data-view]) .starboard{top:46%;left:1.6vw}
 .play:has([data-view]) .strategy,.play:has([data-view]) .review{background:linear-gradient(135deg,#0f201ced,#081511ed);border-color:#c3aa7545;box-shadow:0 10px 32px #06100b52,inset 0 1px #ffffff0a}
 .play:has([data-view]) .port{bottom:25%}
 @media(max-width:959px){
@@ -427,13 +432,14 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
 @media(max-width:700px){
  .play-layout .left>.felt[data-view]{--w:clamp(49px,14vw,70px);--rack:max(184px,25dvh)}
  .felt[data-view] .chip-tray .chip-rack{position:absolute;inset:auto 0 41px;height:calc(100% - 45px)}
- .felt[data-view] .shoe-station{top:15%}
- .felt[data-view] .shoe-station .shoe{--w:35px;top:55px}
- .felt[data-view] .shoe-caption,.felt[data-view] .shoe-caption span{font-size:6px}
- .felt[data-view] .shoe-station .shoe-caption{top:calc(16.7dvh - 55px)}
+ .felt[data-view] .shoe-station{top:30%}
+ .felt[data-view=overhead] .shoe-station{top:35%}
+ .felt[data-view] .shoe-station .shoe{--w:35px;top:min(-17px,-2.4dvh)}
+ .felt[data-view] .shoe-station .shoe-caption,.felt[data-view] .shoe-caption span{font-size:6px}
  .felt[data-view] .chip-tray>.line{top:auto;bottom:14px}
  .felt[data-view] .chip-tray>.link{bottom:12px}
- .play:has([data-view]) .port{top:32%;bottom:auto;left:0;width:100%}
+ .play:has([data-view]) .port{top:35%;bottom:auto;right:0;width:100%}
+ .play:has([data-view=overhead]) .port{top:40%}
  .play-layout .left .felt[data-view] .table-scene{grid-template-rows:30% 20% 50%}
  .felt[data-view] .dealer>.cards,.felt[data-view] .seat>.cards{height:80px}
  .felt[data-view] .table-scene>.result-slot{margin:0}
@@ -444,8 +450,11 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
 }
 .mesh-drag .casino-chip{display:none}
 .felt[data-view] .dealer>.cards{margin-top:5px}
+/* Anchor the opening pair. Hits extend the fan without re-centering it. */
+.felt[data-view] .seat>.cards{width:calc(var(--w)*1.88 + 6px);justify-content:flex-start}
 .felt[data-view] .seat>.cards>.card+.card{margin-left:calc(var(--w)*-.12)}
-.felt[data-view] .seat>.cards>.card:nth-child(n+3){margin-left:calc(var(--w)*-.55)}
+.felt[data-view] .seat>.cards>.card:nth-child(n+3){margin-left:calc(var(--w)*-.67)}
+.felt[data-view] .seat>.cards>.card:nth-child(n+6){margin-left:calc(var(--w)*-.75)}
 .felt[data-view] .chip-rack .chip-pile>small{position:relative;top:-2px}
 @media(min-width:701px){
  .play-layout .left .felt[data-view] .table-scene{grid-template-rows:33% 16% 51%}
@@ -460,10 +469,13 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
  .felt[data-view] .chip-rack .chip-pile>small{top:0}
  .play-layout .felt[data-view] .chip-tray .chip-rack{padding-bottom:.25dvh}
  .play-layout .felt[data-view] .chip-rack .chip-formation{transform:translateY(-1.5dvh)}
- .felt[data-view] .shoe-station .shoe-caption{top:calc(27dvh - 75px);left:-42px;right:-42px;line-height:1.1}
  .play:has([data-view]) .port{bottom:29%;max-height:26%}
  .play:has([data-view]) .port .review{padding:11px}
  .play:has([data-view]) .port .metrics{margin-top:7px}
  .play:has([data-view]) .port .metrics strong{font-size:14px}
  .felt[data-view=overhead] .dealer>.cards{height:max(92px,13dvh)}
+}
+
+@media(min-width:960px) and (max-width:1150px){
+ .felt[data-view] .table-scene>.dealer{transform:translateX(4vw)}
 }

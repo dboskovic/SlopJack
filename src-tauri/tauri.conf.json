@@ -1,0 +1,21 @@
+{
+  "productName": "Felt",
+  "version": "1.0.0",
+  "identifier": "com.felt.blackjackpractice",
+  "build": {"beforeBuildCommand":"npm run desktop:assets","frontendDist":"../dist/ui"},
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{
+      "label":"main","title":"Felt","width":1280,"height":820,"minWidth":900,"minHeight":660,
+      "center":true,"decorations":false,"backgroundColor":"#101416"
+    }],
+    "security": {
+      "csp":"default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active":true,
+    "icon":["icons/icon.png","icons/icon.icns","icons/icon.ico"],
+    "macOS":{"minimumSystemVersion":"14.0"}
+  }
+}

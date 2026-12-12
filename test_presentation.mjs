@@ -19,3 +19,20 @@ assert.equal(tension.delay+tension.duration,events.at(-1).delay+events.at(-1).du
 assert.equal(dealerStretch(events,dealer.slice(0,4),dealer),null)
 assert.equal(dealerStretch(events,dealer,[]),null)
 console.log('Elastic tension starts on the third dealer draw and ends with the final card passed')
+
+import {stockPoint,thickness,step,lean,travel,drawPhase} from './src/stock.mjs'
+assert(Math.abs(step*Math.cos(lean)-thickness)<1e-10)
+for(const [index,event] of opening.slice(1,4).entries()){
+ assert(event.delay-opening[index].delay>=opening[index].duration*drawPhase)
+}
+for(let progress of [0,.25,.5,.75,1]){
+ let distance=0,prev=stockPoint(-progress*travel)
+ for(let i=1;i<=1000;i++){
+  const point=stockPoint(i/1000-progress*travel)
+  distance+=Math.hypot(point[0]-prev[0],point[1]-prev[1])
+  prev=point
+ }
+ assert(Math.abs(distance-1)<.00001)
+}
+assert.deepEqual(stockPoint(1-travel),[1-travel,0])
+console.log('Shoe pitch, draw clearance and constant card length through the slot passed')

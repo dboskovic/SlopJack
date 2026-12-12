@@ -1,14 +1,46 @@
 # Felt
 
+[![Build Felt](https://github.com/dboskovic/felt/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dboskovic/felt/actions/workflows/build.yml)
+
+Practice blackjack offline with a 3D table, live strategy estimates, and hand history.
+
+## Downloads
+
+| Platform | Latest build | How to play |
+| --- | --- | --- |
+| macOS 14+ · Apple Silicon and Intel | [Download Felt for Mac](https://github.com/dboskovic/felt/releases/latest/download/Felt-macOS.zip) | Unzip and open `Felt.app`. |
+| Windows x64 | [Download Felt for Windows](https://github.com/dboskovic/felt/releases/latest/download/Felt-Windows-x64.zip) | Extract the entire ZIP and run `Felt.exe`. Requires Microsoft Edge WebView2 Runtime. |
+| Browser | [Download Felt.html](https://github.com/dboskovic/felt/releases/latest/download/Felt.html) | Open the file in a current desktop browser. |
+
+Every push to `main` starts [GitHub Actions](https://github.com/dboskovic/felt/actions/workflows/build.yml). These links update together after the latest commit passes all three builds and their tests. See [all releases](https://github.com/dboskovic/felt/releases) and [SHA-256 checksums](https://github.com/dboskovic/felt/releases/latest/download/SHA256SUMS).
+
+The Mac app is ad hoc signed and has no Apple notarization. The Windows executable is unsigned.
+
+## Desktop
+
+Drag the empty top strip to either side of the chart to move the window. The table uses WebGL 2 in the system webview. Simulation and strategy work use local workers. SQLite runs in the Rust app, with no network server. History → Download SQLite opens a native save dialog.
+
+The desktop app starts with its own game, independent of the browser and Python versions. Its database is `~/Library/Application Support/com.felt.blackjackpractice/practice.sqlite` on macOS or `%APPDATA%\com.felt.blackjackpractice\practice.sqlite` on Windows. The desktop and Python versions use the same database schema. No player data is included in the release archives.
+
+### Building desktop releases
+
+Use Node 22, `npm ci`, stable Rust with Cargo and the native Tauri build prerequisites for the target OS. Run `npm run desktop` for development. `npm run desktop:assets` stages the UI in `dist/ui`. For native storage tests, run `cargo test --manifest-path src-tauri/Cargo.toml` after staging the UI.
+
+- On macOS, install both targets with `rustup target add aarch64-apple-darwin x86_64-apple-darwin`. Run `npm run desktop:mac`, then `python3 desktop/package.py mac` to copy and ad hoc sign the local app and create the ZIP.
+- On x64 Windows with MSVC, run `npm run desktop:windows -- --target x86_64-pc-windows-msvc`, then `python desktop/package.py windows x86_64-pc-windows-msvc`.
+- Cross-building on macOS uses `rustup target add x86_64-pc-windows-gnullvm` and LLVM-MinGW on PATH. Set `CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER` and `CC_x86_64_pc_windows_gnullvm` to `x86_64-w64-mingw32-clang` and `AR_x86_64_pc_windows_gnullvm` to `x86_64-w64-mingw32-ar`. Run `npm run desktop:windows -- --target x86_64-pc-windows-gnullvm`, then `python3 desktop/package.py windows`.
+
+## Browser
+
 Download Felt.html and open it in a current desktop browser. No install or network needed. Use a regular window and the same browser profile and file location for each session. Browser storage contains a SQLite snapshot. Use History → Download SQLite for a permanent copy before clearing site data. Use one tab at a time.
 
 For a separate, file-backed database, double-click Play.command on macOS or run python3 server.py 8765 --open with Python 3.11 or newer. Leave that terminal running while you play. This version writes practice.sqlite beside server.py. The builds have independent histories.
 
 ## Play
 
-Choose **☰ → Camera** to switch between Seated (the default), Overhead and Classic. Both 3D views use WebGL 2. If the browser cannot create a WebGL context, play continues on the classic table. The camera selection is saved with your preferences. Switching views preserves the current hand and wagers. The 3D table uses locally generated artwork, a perspective camera, shadow maps and a separate mesh instance for each shoe card and chip. The background is a soft-focus illustration.
+Choose **☰ → Camera** to switch between Seated (the default), Overhead and Classic. Both 3D views use WebGL 2. Cards slide through the right shoe and turn over on the way to the hand. Starting the next round sweeps the previous hand into the left discard tray. The model uses 63 × 89 mm cards with 0.30 mm stock throughout. If the browser cannot create a WebGL context, play continues on the classic table. The camera selection is saved with your preferences. Switching views preserves the current hand and wagers. The 3D table uses locally generated artwork, a perspective camera, shadow maps and a separate mesh instance for each shoe card and chip. The background is a soft-focus illustration.
 
-Open ☰ in the upper left for Simulator, History, table rules, sound and play settings. Before the first deal, choose 1–8 decks and 1–3 hands. The performance chart floats at the top, the count sits above the shoe, and your chips sit behind the curved betting line. Click the strategy guide title to expand or collapse it. Open Review in the last-move panel to inspect a settled round.
+Open ☰ in the upper right for Simulator, History, table rules, sound and play settings. Before the first deal, choose 1–8 decks and 1–3 hands. The performance chart floats at the top, the count sits below the shoe, and your chips sit behind the curved betting line. Click the strategy guide title to expand or collapse it. Open Review in the last-move panel to inspect a settled round.
 
 ### Shuffling and replay
 
@@ -67,4 +99,4 @@ FROM decisions WHERE guided = 0
 GROUP BY situation, up ORDER BY decisions DESC;
 ```
 
-Both playable builds include Three.js locally. The license is in THREE-LICENSE.txt. After editing src/table.js or src/art.js, run `npm ci` once and `npm run build` to bundle table3d.js and regenerate Felt.html. For changes outside the 3D renderer, `python3 build.py` reuses the checked-in bundle. Run `npm test` for the game and server checks.
+All playable builds include Three.js locally. The license is in THREE-LICENSE.txt. After editing src/table.js, src/stock.mjs or src/art.js, run `npm ci` once and `npm run build` to bundle table3d.js and regenerate Felt.html. For changes outside the 3D renderer, `python3 build.py` reuses the checked-in bundle. Run `npm test` for the game and server checks.
