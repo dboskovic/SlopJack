@@ -12,6 +12,10 @@ dist.mkdir(exist_ok=True)
 def mac():
     app = dist / 'Felt.app'
     source = target / 'universal-apple-darwin/release/bundle/macos/Felt.app'
+    binary = source / 'Contents' / 'MacOS' / 'felt'
+    archs = subprocess.check_output(['lipo', '-archs', binary], text=True).split()
+    if not {'arm64', 'x86_64'}.issubset(archs):
+        raise RuntimeError(f'Expected a universal Mac app, found {archs}')
     subprocess.run(['ditto', source, app], check=True)
     subprocess.run(['codesign', '--force', '--sign', '-', app], check=True)
     subprocess.run(['codesign', '--verify', '--deep', '--strict', app], check=True)
