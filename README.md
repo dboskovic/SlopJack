@@ -2,7 +2,7 @@
 
 **Blackjack practice at a 3D casino table.** Play offline with practice chips, get feedback on each decision, and replay the same cards to try a different move.
 
-[**Watch the 40-second trailer**](https://github.com/dboskovic/SlopJack/raw/refs/heads/main/media/SlopJack-Trailer.mp4) · [Mac](https://github.com/dboskovic/SlopJack/releases/latest/download/SlopJack-macOS.zip) · [Windows](https://github.com/dboskovic/SlopJack/releases/latest/download/SlopJack-Windows-x64.zip) · [Browser](https://github.com/dboskovic/SlopJack/releases/latest/download/SlopJack.html)
+[**Watch the 48-second trailer**](https://github.com/dboskovic/SlopJack/raw/refs/heads/main/media/SlopJack-Trailer.mp4) · [Mac](https://github.com/dboskovic/SlopJack/releases/latest/download/SlopJack-macOS.zip) · [Windows](https://github.com/dboskovic/SlopJack/releases/latest/download/SlopJack-Windows-x64.zip) · [Browser](https://github.com/dboskovic/SlopJack/releases/latest/download/SlopJack.html)
 
 [![The seated view in SlopJack. A pair of eights faces a dealer six, with the strategy guide on the left and your chips in front of you.](media/table.jpg)](https://github.com/dboskovic/SlopJack/raw/refs/heads/main/media/SlopJack-Trailer.mp4)
 
