@@ -176,10 +176,10 @@ details{padding:12px 0;border-top:1px solid var(--border);font-size:14px}summary
 .play-layout .seat{display:flex;flex-direction:column;align-items:center}.play-layout .seat>.cards{order:0}.play-layout .seat>.cap{order:1;min-height:29px;padding:3px 0;flex-shrink:0}.play-layout .seat>.hand-wagers{order:2;flex-shrink:0}.play-layout .live .table-scene{margin-bottom:20px}.play-layout .actions{position:relative;z-index:4}
 .felt .dealer-hole-back.card{position:absolute;inset:0;width:100%;height:100%;margin:0!important;z-index:4;translate:none;rotate:none}
 
-/* Anchor the original dealer pair; later draws extend to their left. */
+/* A separate fan left of the opening pair builds back toward it. */
 .dealer .cards{position:relative;width:calc(var(--w)*1.7 + 6px);height:calc(var(--w)/.704 + 21px);justify-content:flex-end}
 .dealer .cards>[data-card]{flex-shrink:0;z-index:100}.dealer .cards>[data-card]:nth-child(2){z-index:101}
-.dealer .cards>.dealer-draw{position:absolute;top:7px;left:calc(3px - var(--dealer-draw)*var(--w)*.4);margin-left:0!important;z-index:calc(100 - var(--dealer-draw))}
+.dealer .cards>.dealer-draw{position:absolute;top:7px;--step:min(var(--w)*.43,max(4px,(45vw - var(--w)*2)/max(1,var(--draws) - 1)));left:calc(3px - var(--w)*1.15 - (var(--draws) - var(--dealer-draw))*var(--step));margin-left:0!important;z-index:calc(101 + var(--dealer-draw))}
 
 /* Reserve matching center rows before and after settlement, so controls never cover the wager row. */
 .play-layout .live .table-scene{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:calc(var(--w)/.704 + 44px) 74px minmax(0,1fr);gap:8px;align-content:start;align-items:start;justify-content:stretch;margin-bottom:24px}
@@ -351,7 +351,7 @@ main.play{max-width:none;padding:0;position:relative;--edge:clamp(14px,2.5vw,55p
  .play-layout .left .live .table-scene{width:100%;grid-template-rows:calc(var(--w)/.704 + 44px) 1fr calc(var(--w)*2.32 + 65px)}
  .play-layout .live .engrave{display:none}
  .play-layout .table-scene>.dealer{transform:translateX(-3vw)}
- .play-layout .table-scene>.dealer .dealer-draw{left:calc(3px - var(--dealer-draw)*min(var(--w)*.4,(43vw - 94px)/var(--draws)))}
+ .play-layout .table-scene>.dealer .dealer-draw{--step:min(var(--w)*.4,max(3px,(43vw - var(--w)*2)/max(1,var(--draws) - 1)))}
  .play-layout .table-scene>.result-slot{margin-top:34px}
  .play-layout .port{--w:clamp(54px,min(14vw,7.6dvh),70px)}
  .play-layout .seat .repeat-chip{padding:7px 4px;white-space:nowrap;font-size:11px}

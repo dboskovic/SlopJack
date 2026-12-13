@@ -52,7 +52,7 @@ Replay starts with a copy of the original rules, wagers, chips, burn, cut and ca
 | Double | D |
 | Split | P |
 
-Each starting hand can split three times for up to four hands. Split aces receive one more card each. If every hand busts, the round ends immediately. Otherwise, the dealer draws to the left of the original two cards.
+Each starting hand can split three times for up to four hands. Split aces receive one more card each. If every hand busts, the round ends immediately. Otherwise, the dealer starts a separate pile to the left of the original two cards. Each new draw lands on top and slightly to the right of the previous draw.
 
 Your game saves after each deal and decision. Reopening restores your cards, shoe, active hand, wagers and session stats. Completed rounds resume without paying out again. Opening Simulator or History preserves the current table. New session clears the saved table and keeps your casino account.
 

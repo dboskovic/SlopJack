@@ -280,6 +280,18 @@ class Table{
   return group
  }
  position(el){
+  if(el.classList.contains('dealer-draw')){
+   // The dealer resolves the full hand before its animation starts. Reserve
+   // room for the fan once so no settled card slides as another lands.
+   const cards=el.parentElement.children
+   const anchor=this.position(cards[0]),count=cards.length-2
+   const remaining=cards.length-1-[...cards].indexOf(el)
+   const space=anchor.x-this.bin.tray.position.x-2.45*this.unit
+   const stride=T.MathUtils.clamp(space/this.unit/Math.max(1,count-1),.24,.49)
+   anchor.x-=this.unit*(1.17+remaining*stride)
+   anchor.z+=this.unit*(.05+(count-remaining-1)*.035)
+   return anchor
+  }
   let rect=el.getBoundingClientRect()
   return this.point(rect.x+rect.width/2-this.rect.x,rect.y+rect.height/2-this.rect.y)
  }
@@ -648,7 +660,7 @@ class Table{
    const id=el.dataset.face!=null?Number(el.dataset.face):el.classList.contains('back')?-1:0
    const index=[...el.parentElement.children].indexOf(el)
    const dealer=el.dataset.owner==='dealer'
-   const depth=dealer&&index>=2?10-index:dealer?10+index:fan&&index===1?3:index
+   const depth=dealer?10+index:fan&&index===1?3:index
    const size=unit,key=el.dataset.card
    const obj=this.inPlay.get(key)||this.card(pieces,id,size)
    pieces.add(obj)
