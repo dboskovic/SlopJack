@@ -4,7 +4,7 @@
 
 [**Watch the 48-second trailer**](https://github.com/dboskovic/SlopJack/raw/refs/heads/main/media/SlopJack-Trailer.mp4) · [Mac](https://github.com/dboskovic/SlopJack/releases/latest/download/SlopJack-macOS.zip) · [Windows](https://github.com/dboskovic/SlopJack/releases/latest/download/SlopJack-Windows-x64.zip) · [Browser](https://github.com/dboskovic/SlopJack/releases/latest/download/SlopJack.html)
 
-[![The seated view in SlopJack. A pair of eights faces a dealer six, with the strategy guide on the left and your chips in front of you.](media/table.jpg)](https://github.com/dboskovic/SlopJack/raw/refs/heads/main/media/SlopJack-Trailer.mp4)
+https://github.com/user-attachments/assets/cc824ae4-2f69-48f0-8e4b-c84dd2f494f3
 
 ## Pick your table
 
